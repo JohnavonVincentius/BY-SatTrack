@@ -1,27 +1,22 @@
-#include <math.h>
 #include <stdint.h>
 
 #include <hal/devconf.h>
 #include <hal/eqep.h>
 #include <hal/azimuth.h>
 
+static double  scale;        // deg per count
 static long    last_raw;
 static int64_t total_count;
 
-double azimuth_count_to_deg(int64_t count) {
-    double deg = ((double)(count * AZIMUTH_DIR) / AZIMUTH_COUNTS_PER_DISH_REV) * 360.0;
-    deg = fmod(deg, 360.0);
-    if (deg < 0.0)    deg += 360.0;
-    if (deg >= 360.0) deg = 0.0;
-    return deg;
-}
-
-int azimuth_init(double start_deg) {
-    if (eqep0_INIT(quadrature) < 0) return -1;
-
-    azimuth_set_angle(start_deg);
+int azimuth_init(double deg_per_count, int *kept) {
+    scale = deg_per_count;
+    int rc = eqep0_ATTACH(quadrature);
+    if (rc < 0) return -1;
+    if (kept) *kept = rc;
     last_raw = eqep0_getCount();
-    return (last_raw < 0) ? -1 : 0;
+    if (last_raw < 0) return -1;
+    total_count = (int32_t)(uint32_t)last_raw;     // the hardware counter wraps: signed
+    return 0;
 }
 
 int azimuth_update(void) {
@@ -36,16 +31,12 @@ int azimuth_update(void) {
     return 1;
 }
 
-double azimuth_get_angle(void) {
-    return azimuth_count_to_deg(total_count);
+int azimuth_zero(void) {
+    if (eqep0_setCount(0) < 0) return -1;
+    last_raw = 0;
+    total_count = 0;
+    return 0;
 }
 
-int64_t azimuth_get_count(void) {
-    return total_count;
-}
-
-void azimuth_set_angle(double deg) {
-    double norm = fmod(deg, 360.0);
-    if (norm < 0.0) norm += 360.0;
-    total_count = llround((norm / 360.0) * AZIMUTH_COUNTS_PER_DISH_REV) * AZIMUTH_DIR;
-}
+int64_t azimuth_get_count(void) { return total_count; }
+double  azimuth_get_deg(void)   { return (double)total_count * scale; }

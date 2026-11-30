@@ -17,6 +17,8 @@ add_compile_options(-pthread)
 add_link_options(-pthread)
 
 # What folders to build
-add_subdirectory(hal)  
-add_subdirectory(app)
+add_subdirectory(hal)
+add_subdirectory(sat)        # SGP4 / TLE / rotctld tracking library
+add_subdirectory(app)        # sattrack + hardware tests
+add_subdirectory(sat_test)   # stand-alone tracking test (no HAL)
 

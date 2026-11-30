@@ -1,0 +1,35 @@
+/dts-v1/;
+/plugin/;
+
+/*
+ * BeagleY-AI eQEP0 overlay (AZ encoder).
+ *
+ * AM67A PADCONFIG bits:  [18] RXACTIVE  [17] PULLTYPESEL (1=up, 0=down)
+ *                        [16] PULLUDEN (1=pull disabled)  [3:0] mux mode
+ *   0x00050008  input, no pull,   mode 8
+ *   0x00040008  input, pull-down, mode 8   <- used
+ *   0x00060008  input, pull-up,   mode 8
+ *
+ * Build: dtc -@ -I dts -O dtb -o k3-am67a-beagley-ai-eqep0.dtbo k3-am67a-beagley-ai-eqep0.dts
+ */
+
+&{/chosen} {
+    overlays {
+        k3-am67a-beagley-ai-eqep0.kernel = "eqep0";
+    };
+};
+
+&{/bus@f0000/pinctrl@f4000} {
+    eqep0_pins: eqep0-pins {
+        pinctrl-single,pins = <
+            0x194 0x00040008   /* pin 36, GPIO16 -> EQEP0_A, input, pull-down, mode 8 */
+            0x198 0x00040008   /* pin 11, GPIO17 -> EQEP0_B, input, pull-down, mode 8 */
+        >;
+    };
+};
+
+&{/bus@f0000/counter@23200000} {
+    pinctrl-names = "default";
+    pinctrl-0 = <&eqep0_pins>;
+    status = "okay";
+};

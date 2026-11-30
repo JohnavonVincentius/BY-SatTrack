@@ -1,0 +1,20 @@
+# systemd unit for the SatTrack website (website/server.js)
+#   copy the website/ folder to /home/beagley/website, then:
+#   sudo cp deploy/sattrack-web.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now sattrack-web
+[Unit]
+Description=BY-SatTrack web control
+After=network-online.target sattrack.service
+Wants=network-online.target
+
+[Service]
+User=beagley
+WorkingDirectory=/home/beagley/website
+ExecStart=/usr/bin/node server.js
+Environment=PORT=8080
+# Environment=WEB_PASSWORD=change-me
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

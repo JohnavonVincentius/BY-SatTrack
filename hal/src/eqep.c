@@ -53,6 +53,19 @@ static int eqep_read(const char *path, char *buf, int len)
     return 0;
   }
 
+  int eqep0_ATTACH(enum eqepFunction func){
+    if (func < quadrature || func > decrease) return -1;
+
+    char fn[32], en[8], ceil[16];
+    if (eqep_read(EQEP0_CTR0_FUNCTION, fn, sizeof fn) == 0 &&
+        eqep_read(EQEP0_CTR0_ENABLE, en, sizeof en) == 0 &&
+        eqep_read(EQEP0_CTR0_CEILING, ceil, sizeof ceil) == 0 &&
+        !strcmp(fn, func_names[func]) && !strcmp(en, "1") &&
+        strtol(ceil, NULL, 10) == EQEP_CEIL_MAX)
+      return 1;
+    return eqep0_INIT(func) < 0 ? -1 : 0;
+  }
+
   int eqep0_setCelling(long ceil){
     if (ceil < 0 || ceil > EQEP_CEIL_MAX) {
       fprintf(stderr, "eqep0: ceiling %ld out of range (0..%ld)\n", ceil, EQEP_CEIL_MAX);
@@ -68,6 +81,13 @@ static int eqep_read(const char *path, char *buf, int len)
     char buf[16];
     if (eqep_read(EQEP0_CTR0_COUNT, buf, sizeof buf) < 0) return -1;
     return strtol(buf, NULL, 10);
+  }
+
+  int eqep0_setCount(long count){
+    if (count < 0 || count > EQEP_CEIL_MAX) return -1;
+    char buf[16];
+    snprintf(buf, sizeof buf, "%ld", count);
+    return eqep_write(EQEP0_CTR0_COUNT, buf);
   }
 
   void eqep0_disable(){

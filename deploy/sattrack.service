@@ -1,0 +1,24 @@
+# systemd unit for sattrack on the BeagleY-AI
+#   sudo cp deploy/sattrack.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now sattrack
+#   journalctl -u sattrack -f          # log
+#   sudo systemctl restart sattrack    # AZ is kept (the eQEP keeps counting)
+#
+# SIGTERM (stop / restart) brakes the motors before exiting.
+[Unit]
+Description=BY-SatTrack satellite rotator
+After=network-online.target time-sync.target
+Wants=network-online.target
+
+[Service]
+# root: real-time priority for the step threads + GPIO / SPI / I2C access
+User=root
+WorkingDirectory=/home/beagley
+ExecStart=/home/beagley/sattrack hold
+Restart=on-failure
+RestartSec=3
+KillSignal=SIGTERM
+TimeoutStopSec=15
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,13 @@
+{
+  "name": "sattrack-website",
+  "version": "1.0.0",
+  "description": "Web control for the BY-SatTrack rotator (talks to sattrack over UDP)",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=16"
+  }
+}
