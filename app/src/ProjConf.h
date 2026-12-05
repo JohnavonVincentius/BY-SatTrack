@@ -81,9 +81,9 @@
 
 #define EL_STP_DEG        (MOTOR_STEP_DEG / EL_MICROSTEP)   // no EL gearbox
 
-#define EL_CAL_V0         0.660f      // pot volts at  0 deg
-#define EL_CAL_V90        1.760f      // pot volts at 90 deg
-#define EL_LIMIT_V        2.518f      // mechanical limit (~158 deg)
+#define EL_CAL_V0         1.550f      // pot volts at  0 deg
+#define EL_CAL_V90        2.571f      // pot volts at 90 deg
+#define EL_LIMIT_V        3.318f      // mechanical limit (~158 deg)
 
 /* ---------- EL LIMITS ---------- */
 #define EL_SOFT_MIN_DEG   (-5.0f)                // can't drive below (rest reads ~-1 deg)
